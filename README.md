@@ -75,13 +75,58 @@ mvn -B test package
 
 O JAR é gerado em `target/plugin-icons-<versao>.jar`.
 
-## Publicar no GitHub Pages
+## Configurar o GitHub Pages (uma vez)
 
 1. Crie o repositório `girotodenis/plugin-icons` e envie a branch `main`.
 2. Em **Settings → Pages**, selecione **Source: GitHub Actions**.
-3. Atualize `<version>` no `pom.xml`, faça commit/push e crie a tag `v<versao>`.
-4. O workflow [`.github/workflows/publicar-pages.yml`](.github/workflows/publicar-pages.yml)
-   instala `pf4j-common`, compila o plugin, gera `site/` e publica no GitHub Pages.
+3. Não é necessário escolher branch/pasta: o workflow
+   [`.github/workflows/publicar-pages.yml`](.github/workflows/publicar-pages.yml)
+   faz build, gera o diretório `site/` e publica via `actions/deploy-pages`.
+
+## Como publicar uma nova versão
+
+O workflow é disparado ao enviar uma tag `v*` e publica o plugin no GitHub
+Pages.
+
+1. **Atualize a versão** no `pom.xml`:
+
+   ```xml
+   <version>1.0.2</version>
+   ```
+
+   Use SemVer (`MAJOR.MINOR.PATCH`). A tag deve ser exatamente `v` + essa
+   versão. Não edite `plugin.version` no `plugin.properties` (ele usa
+   `${project.version}`). Se a nova versão exigir uma versão mínima do
+   NexusMod, ajuste `plugin.minAppVersion` em `plugin.properties`.
+
+2. **Faça commit e push** da alteração na branch `main`:
+
+   ```bash
+   git add pom.xml src/main/resources/plugin.properties
+   git commit -m "Bump plugin version to 1.0.2"
+   git push origin main
+   ```
+
+3. **Crie e envie a tag** correspondente. Prefira tag anotada para que a
+   mensagem seja publicada em `<notes>` no `plugin.xml`:
+
+   ```bash
+   git tag -a v1.0.2 -m "Descrição da mudança."
+   git push origin v1.0.2
+   ```
+
+4. O workflow irá automaticamente:
+   - instalar `pf4j-common` da base `girotodenis/NexusMod`;
+   - compilar o plugin e gerar `target/plugin-icons-<versao>.jar`;
+   - validar que a versão gerada em `target/classes/plugin.properties` é igual
+     à tag;
+   - gerar `site/index.html`, `site/plugin.xml`, `site/SHA256SUMS.txt` e
+     `site/releases/icons-plugin-<versao>.jar`;
+   - publicar `site/` no GitHub Pages.
+
+   O `site/plugin.xml` contém todos os metadados da versão publicada:
+   `version`, `downloadUrl`, `sha256`, `sizeBytes`, `minAppVersion`, `notes`
+   (mensagem da tag) e `publishedAt`.
 
 Saída publicada:
 
@@ -89,7 +134,7 @@ Saída publicada:
 https://girotodenis.github.io/plugin-icons/
 https://girotodenis.github.io/plugin-icons/plugin.xml
 https://girotodenis.github.io/plugin-icons/SHA256SUMS.txt
-https://girotodenis.github.io/plugin-icons/releases/icons-plugin-1.0.0.jar
+https://girotodenis.github.io/plugin-icons/releases/icons-plugin-1.0.2.jar
 ```
 
 ## Gerar o site localmente (opcional)
@@ -97,17 +142,44 @@ https://girotodenis.github.io/plugin-icons/releases/icons-plugin-1.0.0.jar
 ```bash
 mvn -B test package
 python3 scripts/gerar-site.py \
-  --jar target/plugin-icons-1.0.0.jar \
+  --jar target/plugin-icons-1.0.1.jar \
   --properties target/classes/plugin.properties \
-  --version 1.0.0 \
+  --version 1.0.1 \
+  --notes "Descrição da mudança." \
   --output site
 ```
 
-## Registrar no catálogo XML
+## Catálogo XML
 
-Adicione uma entrada `icons-plugin` no `plugins.xml` central com a versão,
-`sha256` e `sizeBytes` do JAR publicado, para que plugins dependentes (como o
-`teste-plugin`) tenham a dependência instalada automaticamente.
+O catálogo central do NexusMod guarda apenas os dados de descoberta do
+plugin (`id`, nome, descrição e URL). Os metadados da versão publicada ficam
+no `plugin.xml` do próprio repositório do plugin, gerado pelo workflow:
+
+```xml
+<plugin id="icons-plugin">
+  <name>Icons</name>
+  <description>Temas de icones publicos (dark e light): Lucide, Tabler e Bootstrap</description>
+  <url>https://girotodenis.github.io/plugin-icons/</url>
+</plugin>
+```
+
+O app consulta `https://girotodenis.github.io/plugin-icons/plugin.xml` para
+obter `version`, `downloadUrl`, `sha256`, `sizeBytes`, `minAppVersion`,
+`notes` e `publishedAt`. Por isso, depois que o plugin já está cadastrado no
+catálogo, **publicar uma nova versão não exige alterar o catálogo central**:
+basta enviar a nova tag do plugin. Plugins dependentes, como `teste-plugin`,
+instalam o `icons-plugin` automaticamente a partir dessa entrada.
+
+Se precisar ajustar nome, descrição ou URL no catálogo central, use o script
+do repositório de catálogo:
+
+```bash
+python3 scripts/atualizar-catalogo.py \
+  --id icons-plugin \
+  --name "Icons" \
+  --description "Temas de icones publicos (dark e light): Lucide, Tabler e Bootstrap" \
+  --url https://girotodenis.github.io/plugin-icons/
+```
 
 ## Estrutura do repositório
 
@@ -118,7 +190,7 @@ plugin-icons/
 ├── src/main/java/...                      # código do plugin (PF4J) e catálogo
 ├── src/main/resources/icons/...           # SVGs dark/light e catalog.properties
 ├── src/main/resources/META-INF/licenses/  # licenças dos conjuntos públicos
-├── src/main/resources/plugin.properties   # descritor (inclui plugin.homepage)
+├── src/main/resources/plugin.properties   # descritor (inclui homepage e minAppVersion)
 ├── pom.xml                                # build standalone (Java 25)
 └── README.md
 ```
