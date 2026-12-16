@@ -6,8 +6,8 @@ import org.pf4j.PluginWrapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.dsg.nexusmod.osgi.CoreResourses;
 import com.dsg.nexusmod.osgi.OsgiPlugin;
+import com.dsg.nexusmod.osgi.PluginServices;
 
 public class IconsActivator extends Plugin {
 
@@ -26,7 +26,7 @@ public class IconsActivator extends Plugin {
 	@Extension
 	public static class OsgiPluginImpl implements OsgiPlugin {
 		@Override
-		public void load(CoreResourses resourses) {
+		public void configure(PluginServices services) {
 			log.debug("Plugin Icons carregado");
 		}
 	}
