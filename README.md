@@ -91,7 +91,7 @@ Pages.
 1. **Atualize a versão** no `pom.xml`:
 
    ```xml
-   <version>1.1.1</version>
+   <version>1.1.2</version>
    ```
 
    Use SemVer (`MAJOR.MINOR.PATCH`). A tag deve ser exatamente `v` + essa
@@ -103,7 +103,7 @@ Pages.
 
    ```bash
    git add pom.xml src/main/resources/plugin.properties
-   git commit -m "Bump plugin version to 1.1.1"
+   git commit -m "Bump plugin version to 1.1.2"
    git push origin main
    ```
 
@@ -111,8 +111,8 @@ Pages.
    mensagem seja publicada em `<notes>` no `plugin.xml`:
 
    ```bash
-   git tag -a v1.1.1 -m "Descrição da mudança."
-   git push origin v1.1.1
+   git tag -a v1.1.2 -m "Descrição da mudança."
+   git push origin v1.1.2
    ```
 
 4. O workflow irá automaticamente:
@@ -134,7 +134,7 @@ Saída publicada:
 https://girotodenis.github.io/plugin-icons/
 https://girotodenis.github.io/plugin-icons/plugin.xml
 https://girotodenis.github.io/plugin-icons/SHA256SUMS.txt
-https://girotodenis.github.io/plugin-icons/releases/icons-plugin-1.1.1.jar
+https://girotodenis.github.io/plugin-icons/releases/icons-plugin-1.1.2.jar
 ```
 
 ## Gerar o site localmente (opcional)
@@ -142,9 +142,9 @@ https://girotodenis.github.io/plugin-icons/releases/icons-plugin-1.1.1.jar
 ```bash
 mvn -B test package
 python3 scripts/gerar-site.py \
-  --jar target/plugin-icons-1.1.1.jar \
+  --jar target/plugin-icons-1.1.2.jar \
   --properties target/classes/plugin.properties \
-  --version 1.1.1 \
+  --version 1.1.2 \
   --notes "Descrição da mudança." \
   --output site
 ```
