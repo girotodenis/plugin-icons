@@ -58,13 +58,13 @@ plugin.dependencies=icons-plugin@>=1.0.0
 
 - **Java 25+**
 - **Maven 3.9+**
-- Acesso à API base do NexusMod (`pf4j-common` versão `0.0.1`) no repositório
+- Acesso à API base do NexusMod (`nexusmod-api` versão `1.0.0`) no repositório
   Maven local. Na primeira vez (ou após mudanças na base):
 
 ```bash
 git clone https://github.com/girotodenis/NexusMod.git
 cd NexusMod
-mvn -B -pl pf4j-common -am install -DskipTests
+mvn -B -pl nexusmod-api -am install -DskipTests
 ```
 
 ## Compilar localmente
@@ -91,7 +91,7 @@ Pages.
 1. **Atualize a versão** no `pom.xml`:
 
    ```xml
-   <version>1.0.2</version>
+   <version>1.1.0</version>
    ```
 
    Use SemVer (`MAJOR.MINOR.PATCH`). A tag deve ser exatamente `v` + essa
@@ -103,7 +103,7 @@ Pages.
 
    ```bash
    git add pom.xml src/main/resources/plugin.properties
-   git commit -m "Bump plugin version to 1.0.2"
+   git commit -m "Bump plugin version to 1.1.0"
    git push origin main
    ```
 
@@ -111,12 +111,12 @@ Pages.
    mensagem seja publicada em `<notes>` no `plugin.xml`:
 
    ```bash
-   git tag -a v1.0.2 -m "Descrição da mudança."
-   git push origin v1.0.2
+   git tag -a v1.1.0 -m "Descrição da mudança."
+   git push origin v1.1.0
    ```
 
 4. O workflow irá automaticamente:
-   - instalar `pf4j-common` da base `girotodenis/NexusMod`;
+   - instalar `nexusmod-api` da base `girotodenis/NexusMod`;
    - compilar o plugin e gerar `target/plugin-icons-<versao>.jar`;
    - validar que a versão gerada em `target/classes/plugin.properties` é igual
      à tag;
@@ -134,7 +134,7 @@ Saída publicada:
 https://girotodenis.github.io/plugin-icons/
 https://girotodenis.github.io/plugin-icons/plugin.xml
 https://girotodenis.github.io/plugin-icons/SHA256SUMS.txt
-https://girotodenis.github.io/plugin-icons/releases/icons-plugin-1.0.2.jar
+https://girotodenis.github.io/plugin-icons/releases/icons-plugin-1.1.0.jar
 ```
 
 ## Gerar o site localmente (opcional)
@@ -142,9 +142,9 @@ https://girotodenis.github.io/plugin-icons/releases/icons-plugin-1.0.2.jar
 ```bash
 mvn -B test package
 python3 scripts/gerar-site.py \
-  --jar target/plugin-icons-1.0.1.jar \
+  --jar target/plugin-icons-1.1.0.jar \
   --properties target/classes/plugin.properties \
-  --version 1.0.1 \
+  --version 1.1.0 \
   --notes "Descrição da mudança." \
   --output site
 ```
